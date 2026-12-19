@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08130b">
+<title>Zul'jin, monje de la Misericordia</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zul'jin">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="tipografias.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-tab="milo">
+<div id="mariposas" aria-hidden="true"></div>
+<main id="view"></main>
+<nav id="nav" aria-label="Secciones"></nav>
+<div id="bd" data-a="close"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Detalle" tabindex="-1" inert><div class="shbar"><button class="x" data-a="close" aria-label="Cerrar">×</button></div><div id="sheetIn"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>window.IMAGENES=["zuljin"]; /* archivos en imagenes/ */</script>
+<script src="datos/data.js"></script>
+<script src="datos/spells-es.js"></script>
+<script src="datos/books.js"></script>
+<script src="datos/feats.js"></script>
+<script src="datos/comun.js"></script>
+<script src="datos/criaturas.js"></script>
+<script src="reglas.js"></script>
+<script src="base.js"></script>
+<script src="vistas.js"></script>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
