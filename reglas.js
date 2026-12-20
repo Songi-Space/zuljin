@@ -21,10 +21,10 @@ function calc(C){
   die,ma:"1d"+die,foco:L>=2?L:0,plen:0,mano:L>=3,medico:L>=6,gratis:L>=11?Math.max(1,m.sab):0,energia:L>=13,meta:L>=2,desviar:L>=3,aturdir:L>=5,ataques:L>=5?2:1,
   slots:[],bi:0,expN:0,always:[]};
 }
-const DEFAULT={v:1,rev:2,name:"Zul'jin",full:"Zul'jin",race:"Humano",lv:6,
+const DEFAULT={v:1,rev:3,name:"Zul'jin",full:"Zul'jin",race:"Humano",lv:6,
  ab:{fue:12,des:20,con:14,int:10,sab:14,car:6},prof:["atletismo","acrobacias","sigilo","religion","medicina","perspicacia"],exp:[],
  ac:19,mov:40,item:0,salv:0,hpAdj:1,
- hp:12,tmp:0,death:[0,0],slots:[],hd:0,luck:1,
+ hp:46,tmp:0,death:[0,0],slots:[],hd:0,luck:0,
  foco:0,plen:0,meta:0,desvio:0,gratis:0,defin:0,bi:0,brillo:0,bon:{historia:1},
  insp:true,conc:null,
  coins:{pc:0,pp:0,pe:0,po:1744,ppt:0},

@@ -19,6 +19,8 @@ const KEY="zuljin-v1";
 let undoStack=null,undoS=[],redoS=[],tab="milo",filter="listos",lvF="todos",query="",helpTab="accion";
 function merge(d){const b=structuredClone(DEFAULT),o={...b,...d};for(const k of ["ab","coins","dotes","bon"])o[k]={...b[k],...(d[k]||{})};
  if((d.rev||0)<2){o.rev=2;if(!d.asi||!d.asi[4])o.asi={...o.asi,4:{des:2}};for(const f of ["lucky","ability-score-improvement"])if(!o.feats.includes(f))o.feats.push(f);}
+ // rev 3: arranca como recién salido de un descanso largo (en la rev 2 empezaba con 12 PG y 1 punto de suerte gastado)
+ if((d.rev||0)<3){o.rev=3;Object.assign(o,{hp:calc(o).hpMax,tmp:0,death:[0,0],luck:0,hd:0,foco:0,plen:0,meta:0,desvio:0,gratis:0,defin:0,agot:0,conc:null,insp:true});}
  return o;}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v)return merge(d);}catch(e){}return structuredClone(DEFAULT);}
 let C=load();
