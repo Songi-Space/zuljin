@@ -3,7 +3,7 @@
 // Rasgo que no se gasta: queda a la vista como recordatorio
 const recuerdo=(ic,n,s,id)=>`<div class="res">${ic}<div class="rt"><b>${n}</b><small>${s}</small></div><button class="btn sm" data-a="rasgo" data-id="${id}" aria-label="Ver ${n}">Ver</button></div>`;
 const hexPts=(cx,cy,r)=>Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i-30);return (cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1);}).join(" ");
-const hexes=l=>`<svg class="honey" viewBox="0 0 320 158" role="img" aria-label="${l.map(x=>x[0]+" "+x[1]).join(", ")}"><defs><linearGradient id="hx" x2="0" y2="1"><stop stop-color="#1f4430"/><stop offset="1" stop-color="#0a170f"/></linearGradient></defs>${l.map(([t,v],i)=>{const x=i<4?46+76*i:84+76*(i-4),y=i<4?43:110;return `<polygon points="${hexPts(x,y,41)}"/><text x="${x}" y="${y+5}" class="big">${v}</text><text x="${x}" y="${y+20}" class="lb">${t}</text>`;}).join("")}</svg>`;
+const hexes=l=>`<svg class="honey" viewBox="0 0 320 158" role="img" aria-label="${l.map(x=>x[0]+" "+x[1]).join(", ")}"><defs><linearGradient id="hx" x2="0" y2="1"><stop stop-color="#1f4430"/><stop offset="1" stop-color="#0a170f"/></linearGradient></defs>${l.map(([t,v,a,cl],i)=>{const x=i<4?46+76*i:84+76*(i-4),y=i<4?43:110,h=`<polygon points="${hexPts(x,y,41)}"/><text x="${x}" y="${y+5}" class="big">${v}</text><text x="${x}" y="${y+20}" class="lb">${t}</text>`;return a?`<g class="hxb ${cl||""}" data-a="${a}" role="button" tabindex="0" aria-label="${t} ${v}. Tocá para cambiar">${h}</g>`:h;}).join("")}</svg>`;
 /* ===== objetos ===== */
 function vNotas(){const N=C.notas,f=t=>t?new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"short"}):"";
  return page(`<h1 class="pg">Notas</h1><p class="pgs">Lo que quieras recordar de la partida</p>
@@ -22,7 +22,7 @@ function vMilo(d){
  <section class="card">${ESQ}<h2>Puntos de golpe</h2><button class="hp ${C.hp===0?"zero":""}" data-a="hp"><span class="hn"><b>${C.hp}</b> / ${d.hpMax}</span>${C.tmp?`<span class="tmp">+${C.tmp} temp.</span>`:""}<span class="btn sm">Calcular</span><span class="bar"><i style="width:${pc}%"></i>${C.tmp?`<i class="t" style="width:${Math.min(100,C.tmp/d.hpMax*100)}%"></i>`:""}</span></button>
  ${C.hp===0?`<div class="banner red"><div><b>Salvaciones de muerte</b><small>Con 10 o más es un éxito. Con un 20 recuperás 1 PG.</small><div class="ds">${death(0,"Éxitos")}${death(1,"Fallos")}</div></div></div>`:""}
  ${pen.length?`<div class="banner amb"><button class="bt" data-a="nivel" data-l="${pen[0][0]}"><b>Te falta elegir</b><small>${pen.map(p=>p[1]).join(", ")}. Tocá para completar.</small></button></div>`:""}
- ${hexes([["CA",C.ac],["Iniciativa",sgn(d.init)],["Movim.",d.mov],["Compet.",sgn(d.pb)],["Ataque",sgn(d.atk)],["CD Foco",d.dc],["P. pasiva",d.pp]])}</section>
+ ${hexes([["CA",C.ac],["Iniciativa",sgn(d.init)],["Movim.",d.mov],["Compet.",sgn(d.pb)],["Ataque",sgn(d.atk)],["CD Foco",d.dc],["Agotam.",d.ex,"fatiga",d.ex?"mal":""]])}</section>
  ${card("Golpes por turno",`<div class="golpes"><div><b>${d.ataques}</b><small>Acción Atacar</small></div><u>+</u><div><b>1</b><small>Golpe extra gratis<br>(acción adicional)</small></div><u>=</u><div class="tot"><b>${d.ataques+1}</b><small>sin gastar Foco</small></div></div>
   ${d.foco?`<div class="golpes"><div><b>${d.ataques}</b><small>Acción Atacar</small></div><u>+</u><div><b>${gr}</b><small>Ráfaga de golpes<br>(1 Foco, en vez del extra)</small></div><u>=</u><div class="tot"><b>${d.ataques+gr}</b><small>gastando 1 Foco</small></div></div>`:""}
   <p class="note">Cada golpe que pega puede usar Golpe aturdidor (1 Foco, una vez por turno). También podés sumar la Mano dañina (1 Foco, una vez por turno). Con la Ráfaga, podés cambiar un golpe por una Mano curativa gratis.</p>`)}
@@ -89,8 +89,10 @@ function vObjetos(d){
 function vFicha(d){
  return page(`<h1 class="pg">Características</h1><p class="pgs">◆ competencia (${sgn(d.pb)})</p>
  <div class="rod">${AB.map(([k,,s])=>`<div class="pen ${k}"><div class="fl"><span>${s}</span><b>${C.ab[k]}</b></div><i>${sgn(d.m[k])}</i></div>`).join("")}</div>
+ ${d.ex?`<div class="banner red"><button class="bt" data-a="fatiga"><b>Agotamiento ${d.ex}</b><small>Ya está restado: −${d.pen} a salvaciones, habilidades, ataques e iniciativa, y −${5*d.ex} pies de movimiento. Tocá para cambiarlo.</small></button></div>`:""}
  <h3 class="sec">Tiradas de salvación</h3><div class="saves">${AB.map(([k,,s])=>`<div class="save ${k} ${d.profS(k)?"x":""}"><span>${s}</span><b>${sgn(d.save(k))}</b></div>`).join("")}</div>
  <h3 class="sec">Habilidades</h3><div class="cols">${AB.filter(a=>a[0]!=="con").map(([k,n])=>`<div class="abgrp ${k}"><div class="abhead">${n}<b>${sgn(d.m[k])}</b></div>${SKILLS.filter(x=>x[2]===k).map(x=>`<div class="skrow ${C.prof.includes(x[0])?"x":""}"><i></i><span>${x[1].replace("Trato con","T.").replace("Juego de","J. de")}</span><b>${sgn(d.skill(x[0]))}</b></div>`).join("")}</div>`).join("")}</div>
+ <div class="pasiva"><span><b>Percepción pasiva</b><small>Lo que notás sin buscar: 10 + Percepción. No cambia con el agotamiento.</small></span><b>${d.pp}</b></div>
  ${C.bon.historia?`<p class="note">Historia suma ${sgn(C.bon.historia)} extra, como figura en la hoja.</p>`:""}
  <h3 class="sec">Idiomas y competencias</h3><p class="idi">Común, dracónico y élfico. Kit de herboristería. Armas sencillas y marciales ligeras.</p>
  <h3 class="sec" id="rasgos">Rasgos de monje</h3><div class="rows">${rasgosDe(d.L).filter(r=>!r.dote).map(filaR).join("")}</div>

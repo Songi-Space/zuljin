@@ -8,14 +8,16 @@ const mod=n=>Math.floor((n-10)/2), sgn=n=>(n<0?"−":"+")+Math.abs(n);
 function calc(C){
  const L=C.lv,pb=2+Math.floor((L-1)/4),m={};AB.forEach(([k])=>m[k]=mod(C.ab[k]));
  const has=i=>C.feats.includes(i);
- const skill=k=>{const a=SKILLS.find(s=>s[0]===k)[2];return m[a]+(C.bon[k]||0)+(C.prof.includes(k)||has("boon-of-skill")?pb*(C.exp.includes(k)?2:1):0);};
+ const skill0=k=>{const a=SKILLS.find(s=>s[0]===k)[2];return m[a]+(C.bon[k]||0)+(C.prof.includes(k)||has("boon-of-skill")?pb*(C.exp.includes(k)?2:1):0);};
+ /* agotamiento (PHB 2024): −2 por nivel a toda prueba d20 y −5 pies de movimiento por nivel */
+ const ex=Math.max(0,Math.min(6,C.agot||0)),pen=2*ex,skill=k=>skill0(k)-pen;
  const resil=Object.keys(C.dotes||{}).filter(l=>C.dotes[l]==="resilient").flatMap(l=>Object.keys(C.asi?.[l]||{}));
  const profS=k=>k==="fue"||k==="des"||L>=14||resil.includes(k);
  const die=L>=17?12:L>=11?10:L>=5?8:6;
- return {L,pb,m,skill,tier:0,profS,mov:C.mov+(has("speedy")?10:0)+(has("boon-of-speed")?30:0),
-  save:k=>m[k]+(profS(k)?pb:0)+C.salv,
+ return {L,pb,m,skill,skill0,ex,pen,tier:0,profS,mov:Math.max(0,C.mov+(has("speedy")?10:0)+(has("boon-of-speed")?30:0)-5*ex),
+  save:k=>m[k]+(profS(k)?pb:0)+C.salv-pen,
   hpMax:Math.max(1,8+m.con+(L-1)*(5+m.con)+C.hpAdj+(has("tough")?2*L:0)+(has("boon-of-fortitude")?40:0)),
-  atk:pb+m.des,dc:8+pb+m.sab,pp:10+skill("percepcion"),init:m.des+(has("alert")?pb:0),
+  atk:pb+m.des-pen,atk0:pb+m.des,dc:8+pb+m.sab,pp:10+skill0("percepcion"),init:m.des+(has("alert")?pb:0)-pen,
   die,ma:"1d"+die,foco:L>=2?L:0,plen:0,mano:L>=3,medico:L>=6,gratis:L>=11?Math.max(1,m.sab):0,energia:L>=13,meta:L>=2,desviar:L>=3,aturdir:L>=5,ataques:L>=5?2:1,
   slots:[],bi:0,expN:0,always:[]};
 }
@@ -26,7 +28,7 @@ const DEFAULT={v:1,rev:2,name:"Zul'jin",full:"Zul'jin",race:"Humano",lv:6,
  foco:0,plen:0,meta:0,desvio:0,gratis:0,defin:0,bi:0,brillo:0,bon:{historia:1},
  insp:true,conc:null,
  coins:{pc:0,pp:0,pe:0,po:1744,ppt:0},
- notas:[],
+ notas:[],agot:0,
  inv:[["Ballesta de mano",1],["Virotes",20],["Poción de respirar bajo el agua",1],["Gema de color rojo",1],["Runa de ámbar",1],["Medallón (ventaja en Persuasión con enanos)",1],["Kit de herboristería",1]],
  known:[],prep:[],feats:["lucky","ability-score-improvement"],dotes:{4:"ability-score-improvement"},asi:{4:{des:2}}};
 const DOTE="Elegís una dote nueva. Casi todas suben además una característica en 1.";

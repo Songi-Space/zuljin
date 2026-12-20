@@ -22,7 +22,18 @@ function castSpell(s,l,how){const d=calc(C),old=C.conc&&C.conc!==s.id&&s.conc?co
  if(s.conc)C.conc=s.id;
  return `${sN(s)}${how==="slot"?` con espacio de nivel ${l}`:how==="rit"?" como ritual":""}.${how==="slot"&&d.glam&&fascina(s)&&!C.fasc?" Podés activar Magia fascinante.":""}${old?` Se cortó ${old}.`:""}`;}
 const rnd=n=>1+Math.floor(Math.random()*n);
-function longRest(){Object.assign(C,{hp:calc(C).hpMax,tmp:0,death:[0,0],luck:0,hd:0,foco:0,plen:0,meta:0,desvio:0,gratis:0,defin:0,conc:null,insp:true});}
+function longRest(){Object.assign(C,{agot:Math.max(0,(C.agot||0)-1),hp:calc(C).hpMax,tmp:0,death:[0,0],luck:0,hd:0,foco:0,plen:0,meta:0,desvio:0,gratis:0,defin:0,conc:null,insp:true});}
+/* ===== agotamiento (PHB 2024) ===== */
+function fatigaSheet(keep){const n=C.agot||0,d=calc(C);
+ const ef=n===0?"Sin agotamiento. Tus tiradas están normales.":n===6?"<b>Con 6 niveles de agotamiento morís.</b>":`<b>−${2*n}</b> a todas tus pruebas d20: ataques, salvaciones, pruebas de característica, habilidades e iniciativa. <b>−${5*n} pies</b> de movimiento.`;
+ openSheet(`<h2 class="c">Agotamiento</h2>
+ <div class="agst"><button class="btn" data-a="agot" data-d="-1" ${n?"":"disabled"} aria-label="Restar un nivel">−</button><output class="${n?"mal":""}">${n}</output><button class="btn" data-a="agot" data-d="1" ${n<6?"":"disabled"} aria-label="Sumar un nivel">+</button></div>
+ <p class="agef ${n?"mal":""}">${ef}</p>
+ ${n&&n<6?`<p class="note">Ya está restado en la ficha: ataque ${sgn(d.atk)}, iniciativa ${sgn(d.init)}, movimiento ${d.mov} pies, y en salvaciones y habilidades. La CD de Foco y la percepción pasiva no cambian.</p>`:""}
+ <h3 class="sec">Cada nivel</h3>
+ <div class="agtab">${[1,2,3,4,5,6].map(i=>`<div class="${i===n?"on":""} ${i<=n?"lleno":""}"><b>${i}</b><span>${i===6?"Morís":`−${2*i} a las tiradas d20 · −${5*i} pies`}</span></div>`).join("")}</div>
+ <p class="note">Cada descanso largo te saca 1 nivel. También lo pueden quitar algunos conjuros, como Restablecimiento mayor.</p>
+ <button class="btn on wide" data-a="close">Listo</button>`,keep);}
 /* ===== hojas ===== */
 let rest={n:0,v:0},fq="";
 function shortSheet(){const d=calc(C),left=d.L-C.hd; rest.n=Math.min(rest.n,left);
@@ -138,8 +149,10 @@ const A={
  roll(){const n=rest.n;let v=0;for(let i=0;i<n;i++)v+=1+Math.floor(Math.random()*8);$("#rv").value=v;},
  doshort(){const d=calc(C);let v=0;if(rest.n){v=Math.max(0,+$("#rv").value||0);if(!v)return toast("Anotá la suma de los dados");}
   snap();let m="Descanso corto.";if(rest.n){C.hd+=rest.n;m+=" "+heal(Math.max(rest.n,v+rest.n*d.m.con));}C.foco=0;C.desvio=0;m+=" Foco y Desvío del bastón recuperados.";closeSheet();commit(m);},
- long(){openSheet(`<h2 class="c">Descanso largo</h2><p class="note c">Recuperás toda la vida, el Foco, la Plenitud del cuerpo, el Metabolismo, el Desvío del bastón, Afortunado, los dados de golpe y la inspiración heroica.</p><button class="btn on wide" data-a="dolong">Descansar</button>`);},
- dolong(){snap();longRest();closeSheet();tab="milo";commit("Descansaste. Todo recuperado.");goTop();},
+ long(){openSheet(`<h2 class="c">Descanso largo</h2><p class="note c">Recuperás toda la vida, el Foco, 1 nivel de agotamiento, la Plenitud del cuerpo, el Metabolismo, el Desvío del bastón, Afortunado, los dados de golpe y la inspiración heroica.</p><button class="btn on wide" data-a="dolong">Descansar</button>`);},
+ dolong(){snap();const a=C.agot||0;longRest();closeSheet();tab="milo";commit("Descansaste. Todo recuperado."+(a?` Agotamiento: ${a} → ${C.agot}.`:""));goTop();},
+ fatiga(){fatigaSheet();},
+ agot(b){const n=Math.max(0,Math.min(6,(C.agot||0)+ +b.dataset.d));if(n===(C.agot||0))return;snap();C.agot=n;commit(n?`Agotamiento ${n}.`:"Sin agotamiento.");fatigaSheet(true);},
  foco(b){const d=calc(C),k=b.dataset.k,n=+b.dataset.n||1;if(C.foco+n>d.foco)return;snap();C.foco+=n;if(k==="definitiva")C.defin=1;commit({rafaga:`Ráfaga de golpes: ${d.L>=10?3:2} golpes de ${d.ma}${sgn(d.m.des)}.`,aturdir:`Golpe aturdidor: salvación de CON CD ${d.dc}.`,danina:`Mano dañina: suma ${d.ma}${sgn(d.m.sab)} necrótico${d.medico?" y queda envenenado":""}.`,curativa:`Mano curativa: cura ${d.ma}${sgn(d.m.sab)}${d.medico?" y quita una condición":""}.`,devolver:`Devolvés el golpe: DES CD ${d.dc} o 2${d.ma.slice(1)}${sgn(d.m.des)}.`,paciente:"Defensa paciente: Destrabarse y Esquivar.",superv:"Repetí la salvación que fallaste.",defsup:"Defensa superior: 1 minuto con resistencia a todo menos fuerza.",definitiva:`Mano de la misericordia definitiva: vuelve con 4d10${sgn(d.m.sab)} PG y sin condiciones.`,viento:"Paso del viento: Destrabarse y Correr, salto doble.",puas:`Púas: ${sgn(d.atk)} a distancia, ${d.ma}+1d4${sgn(d.m.des)}. Si pega, FUE CD ${d.dc} o lo traés.`,otro:"Gastaste 1 Foco."}[k]);},
  metab(){snap();const d=calc(C);if(C.meta){C.meta=0;return commit("Metabolismo disponible otra vez.");}C.meta=1;C.foco=0;commit(`Foco lleno. Tirá ${d.ma}+${d.L} y curate con Calcular.`);},
  obrasgo(b){const o=OBR.find(x=>x.id===b.dataset.id);openSheet(`<p class="note c">${o.de}</p><div class="nov"><h3>${o.n}</h3><p>${o.t(calc(C))}</p></div>`);},
